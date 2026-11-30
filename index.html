@@ -2164,7 +2164,7 @@ function phRow(E){const r=E.reto,X=r&&RET(r.c,r.i)[3],e=eq()[E.turno];if(!e||!r|
   return `<div class="qph">📱 ${jt("whoActs")} ${Array.from({length:n},(_,i)=>`<button class="${s===i+1?"g on":"s"}" onclick="setTabu(${i+1})">${i+1}</button>`).join("")}</div>`}
 function fxTxt(X,E){const d=E&&E.dado,n=d&&d.n&&d.eq===E.turno?d.n:0;
   return X.fx==="skip"?tr("fxSkip"):X.fx==="back"?"⏪ "+tr("fxBack"):X.fx==="swap"?"🔁 "+tr("fxSwap"):"🎲 "+(n?tr("fxDice",n):tr("fxDiceN"))}
-function optsOf(X,r,E){if(!X.o)return null;const p=X.o.map((s,i)=>[s,i===X.ok]);
+function optsOf(X,r,E){if(!X.o)return null;const p=X.o.map((s,i)=>[s,i===X.ok,i]);
   if(X.k==="mc"){const R=rng((((E&&E.dado&&E.dado.t)||0)+r.c*131+r.i*7)%2147483647||1);for(let i=p.length-1;i>0;i--){const j=R()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]]}}return p}
 /* ===== VOTO: cada equipo toca la opción que cree correcta. Se guarda en estado/voto/<equipo> = nº de opción mostrada (0,1,2) ===== */
 let LV=null,noVoto=false,noVt=false; // LV = mi toque local (se ve al instante); noVoto = la base rechazó el campo (reglas sin actualizar)
@@ -2173,10 +2173,10 @@ function votesOf(E,r){const v={...((E&&E.voto)||{})};if(LV&&r&&LV.key===r.c+":"+
 function optsHTML(X,r,E,show,isJ){const p=optsOf(X,r,E);if(!p)return "";
   const V=votesOf(E,r),n=isJ?0:myTeamN(),can=!!(!isJ&&!show&&n&&(X.k==="mc"||X.k==="tf")&&(X.all||E.turno===n)&&!E.mover&&!E.ganador),mine=n?V[n]:undefined;
   const hint=can?`<div class="qpick">${mine===undefined?tr("pickHint"):tr("pickDone")}</div>`:"";
-  return `<div class="qopts${can?" can":""}">${p.map(([s,ok],i)=>{
-    const vt=(isJ||show)?Object.keys(V).filter(t=>V[t]===i):[];const chips=vt.map(t=>isJ?`<span class="vchip vname" style="background:${COLORS[t]}">${tname(t)}</span>`:`<span class="vchip" style="background:${COLORS[t]}">${t}</span>`).join("");const stl=isJ&&vt.length?` style="outline:3px solid ${COLORS[vt[0]]};outline-offset:-3px"`:"";
-    const sel=mine===i;
-    return `<div class="qopt${can?" pick":""}${sel?" sel":""}${show&&ok?" ok":""}${show&&sel&&!ok?" bad":""}"${can?` onclick="votar(${i})"`:""}${stl}>${"ABCD"[i]}) ${s}${show&&ok?" ✓":""}${sel&&!show?" 👈":""}${chips?`<span class="vchips">${chips}</span>`:""}</div>`}).join("")}</div>${hint}${isJ&&Object.keys(V).length?`<div class="qvl">🗳️ ${Object.keys(V).map(t=>`<b style="color:${COLORS[t]}">${tname(t)}</b> → ${"ABCD"[V[t]]}`).join(" · ")}</div>`:""}`}
+  return `<div class="qopts${can?" can":""}">${p.map(([s,ok,oi],i)=>{
+    const vt=(isJ||show)?Object.keys(V).filter(t=>V[t]===oi):[];const chips=vt.map(t=>isJ?`<span class="vchip vname" style="background:${COLORS[t]}">${tname(t)}</span>`:`<span class="vchip" style="background:${COLORS[t]}">${t}</span>`).join("");const stl=isJ&&vt.length?` style="outline:3px solid ${COLORS[vt[0]]};outline-offset:-3px"`:"";
+    const sel=mine===oi;
+    return `<div class="qopt${can?" pick":""}${sel?" sel":""}${show&&ok?" ok":""}${show&&sel&&!ok?" bad":""}"${can?` onclick="votar(${oi})"`:""}${stl}>${"ABCD"[i]}) ${s}${show&&ok?" ✓":""}${sel&&!show?" 👈":""}${chips?`<span class="vchips">${chips}</span>`:""}</div>`}).join("")}</div>${hint}${isJ&&Object.keys(V).length?`<div class="qvl">🗳️ ${Object.keys(V).map(t=>`<b style="color:${COLORS[t]}">${tname(t)}</b> → ${"ABCD"[Math.max(0,p.findIndex(q=>q[2]===V[t]))]}`).join(" · ")}</div>`:""}`}
 async function votar(i){
   const E=S&&S.estado,r=E&&E.reto,n=myTeamN();if(!r||!n||r.show||E.mover||E.ganador)return;
   const X=RET(r.c,r.i)[3]||{};if(!(X.k==="mc"||X.k==="tf")||!(X.all||E.turno===n))return;
@@ -2192,7 +2192,7 @@ async function votar(i){
 /* ===== v23: quién acertó primero (Manos al pavo), avisos del moderador y chip de celular ===== */
 function firstOf(E,r){ // equipos que eligieron la opción correcta, en orden de llegada (hora del servidor en estado/vt)
   const X=RET(r.c,r.i)[3]||{};if(!X.o)return [];
-  const p=optsOf(X,r,E),ci=p.findIndex(x=>x[1]);if(ci<0)return [];
+  const p=optsOf(X,r,E),ci0=p.findIndex(x=>x[1]);if(ci0<0)return [];const ci=p[ci0][2];
   const V=votesOf(E,r),T=E.vt||{};
   return teams().filter(t=>V[t]===ci).sort((a,b)=>(T[a]||1e18)-(T[b]||1e18))}
 function pavoInner(E){
