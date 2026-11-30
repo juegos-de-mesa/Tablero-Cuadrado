@@ -1166,7 +1166,7 @@ const IS_APP=false,WEB_URL="https://juegos-de-mesa.github.io/Tablero-Cuadrado/",
    En la versión web (IS_APP=false) el modo solo siempre queda limitado: para jugar completo hay que comprar la app.
    PLAY_URL debe ser el link de Google Play de la app DE PAGO. */
 const SALE={demo:false,limit:10,key:"demoQ"};
-const saleOn=()=>IS_APP?SALE.demo:true;
+const saleOn=()=>IS_APP&&SALE.demo;
 function demoUsed(){try{return Math.max(0,parseInt(localStorage.getItem(SALE.key)||"0",10)||0)}catch(_){return 0}}
 const SALE_TX={
  es:{t:"🎄 ¡Terminó la demo!",b:"Ya jugaste las 10 preguntas de prueba. Compra el juego completo para seguir jugando con todas las preguntas.",buy:"🛒 Comprar juego completo",x:"Cerrar",left:n=>`🎁 Demo: ${n}/10`},
@@ -2960,6 +2960,9 @@ function clearSes(){try{localStorage.removeItem("sesion")}catch(_){}}
 async function restoreSes(){
   try{const a=JSON.parse(localStorage.dbgLoads||"[]");a.push(new Date().toISOString());localStorage.dbgLoads=JSON.stringify(a.slice(-8))}catch(_){}
   try{
+    if(!IS_APP){ /* WEB: solo se vuelve a la sala si la página se RECARGA (bloqueo de pantalla, cambio de app). Si se abre el link/QR/favorito, se pide el código de nuevo */
+      let ty="navigate";try{const nv=performance.getEntriesByType("navigation")[0];ty=nv&&nv.type?nv.type:(performance.navigation&&performance.navigation.type===1?"reload":"navigate")}catch(_){}
+      if(ty==="navigate"){clearSes();return false}}
     const s=JSON.parse(localStorage.sesion||"null");
     if(!s||!s.room||Date.now()-s.t>6*36e5)return false;
     if(s.role==="juez"&&!IS_APP)return false;
